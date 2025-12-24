@@ -286,7 +286,8 @@ WHERE id = $1;
 		&user.CreatedAt,
 		&user.IsActive,
 	); err != nil {
-		return c.Status(fiber.StatusNotFound).JSON(fiber.Map{"error": "user not found"})
+		// Если пользователь не найден, возвращаем 401, т.к. это проблема авторизации
+		return c.Status(fiber.StatusUnauthorized).JSON(fiber.Map{"error": "user not found"})
 	}
 
 	return c.JSON(user)
@@ -341,7 +342,8 @@ WHERE id = $1;
 		&user.CreatedAt,
 		&user.IsActive,
 	); err != nil {
-		return c.Status(fiber.StatusNotFound).JSON(fiber.Map{"error": "user not found"})
+		// Если пользователь не найден, возвращаем 401, т.к. это проблема авторизации
+		return c.Status(fiber.StatusUnauthorized).JSON(fiber.Map{"error": "user not found"})
 	}
 
 	// Обновляем только те поля, которые пришли.

@@ -187,35 +187,49 @@ TRUNCATE TABLE cart_items, reviews, book_authors, book_genres, books, authors, g
 -- Publishers
 INSERT INTO publishers (id, name, description) VALUES
   (1, 'O''Reilly Media', 'Tech books publisher'),
-  (2, 'Addison-Wesley', 'Programming and CS books');
+  (2, 'Addison-Wesley', 'Programming and CS books'),
+  (3, 'Manning Publications', 'Technical books for developers'),
+  (4, 'No Starch Press', 'Fun and accessible tech books');
 
 -- Authors
 INSERT INTO authors (id, full_name, biography) VALUES
   (1, 'Alan A. A. Donovan', 'Co-author of The Go Programming Language'),
   (2, 'Brian W. Kernighan', 'Computer scientist and co-author of many classic books'),
-  (3, 'Robert C. Martin', 'Also known as Uncle Bob, author of Clean Code');
+  (3, 'Robert C. Martin', 'Also known as Uncle Bob, author of Clean Code'),
+  (4, 'Martin Kleppmann', 'Author of Designing Data-Intensive Applications'),
+  (5, 'Joshua Bloch', 'Author of Effective Java'),
+  (6, 'Kent Beck', 'Creator of Extreme Programming methodology'),
+  (7, 'Eric Freeman', 'Co-author of Head First Design Patterns'),
+  (8, 'Elisabeth Robson', 'Co-author of Head First Design Patterns'),
+  (9, 'Andrew Hunt', 'Co-author of The Pragmatic Programmer'),
+  (10, 'David Thomas', 'Co-author of The Pragmatic Programmer');
 
 -- Genres
 INSERT INTO genres (id, name, parent_id, path) VALUES
   (1, 'Programming', NULL, 'Programming'),
   (2, 'Software Engineering', NULL, 'Software Engineering'),
-  (3, 'Go', 1, 'Programming>Go');
+  (3, 'Go', 1, 'Programming>Go'),
+  (4, 'Java', 1, 'Programming>Java'),
+  (5, 'Design Patterns', 2, 'Software Engineering>Design Patterns'),
+  (6, 'System Design', 2, 'Software Engineering>System Design'),
+  (7, 'Agile', 2, 'Software Engineering>Agile');
 
 -- Books
 INSERT INTO books (
-    id, title, isbn, description, price, publication_year, page_count,
+    id, title, isbn, description, cover_image_url, price, publication_year, page_count,
     cover_type, publisher_id, stock_quantity, attributes, is_available
 ) VALUES
   (
     1,
     'The Go Programming Language',
     '9780134190440',
-    'Classic book about Go programming language.',
+    'Classic book about Go programming language. Written by Alan Donovan and Brian Kernighan.',
+    'https://images-na.ssl-images-amazon.com/images/I/81l1s9jR3FL.jpg',
     45.99,
     2015,
     400,
     'hardcover',
-    2,      -- Addison-Wesley
+    2,
     10,
     '{"level":"intermediate","language":"en"}'::jsonb,
     true
@@ -224,14 +238,105 @@ INSERT INTO books (
     2,
     'Clean Code',
     '9780132350884',
-    'A Handbook of Agile Software Craftsmanship.',
+    'A Handbook of Agile Software Craftsmanship by Robert C. Martin.',
+    'https://images-na.ssl-images-amazon.com/images/I/41xShlnTZTL._SX376_BO1,204,203,200_.jpg',
     39.99,
     2008,
     464,
     'paperback',
-    2,      -- Addison-Wesley (для простоты)
+    2,
     7,
     '{"level":"all","language":"en"}'::jsonb,
+    true
+  ),
+  (
+    3,
+    'Designing Data-Intensive Applications',
+    '9781449373320',
+    'The Big Ideas Behind Reliable, Scalable, and Maintainable Systems by Martin Kleppmann.',
+    'https://images-na.ssl-images-amazon.com/images/I/51ZSpMl1+1L._SX379_BO1,204,203,200_.jpg',
+    49.99,
+    2017,
+    600,
+    'paperback',
+    1,
+    15,
+    '{"level":"advanced","language":"en"}'::jsonb,
+    true
+  ),
+  (
+    4,
+    'Effective Java',
+    '9780134685991',
+    'Best Practices for the Java Platform by Joshua Bloch.',
+    'https://images-na.ssl-images-amazon.com/images/I/51wl8cinkYL._SX218_BO1,204,203,200_QL40_FMwebp_.jpg',
+    54.99,
+    2018,
+    416,
+    'hardcover',
+    2,
+    12,
+    '{"level":"intermediate","language":"en"}'::jsonb,
+    true
+  ),
+  (
+    5,
+    'Head First Design Patterns',
+    '9780596007126',
+    'A Brain-Friendly Guide by Eric Freeman and Elisabeth Robson.',
+    'https://images-na.ssl-images-amazon.com/images/I/61APhXCksuL._SX430_BO1,204,203,200_.jpg',
+    47.99,
+    2004,
+    694,
+    'paperback',
+    3,
+    8,
+    '{"level":"beginner","language":"en"}'::jsonb,
+    true
+  ),
+  (
+    6,
+    'The Pragmatic Programmer',
+    '9780201616224',
+    'Your Journey to Mastery by Andrew Hunt and David Thomas.',
+    'https://images-na.ssl-images-amazon.com/images/I/41as+WafrFL._SX258_BO1,204,203,200_.jpg',
+    42.99,
+    1999,
+    352,
+    'paperback',
+    2,
+    20,
+    '{"level":"all","language":"en"}'::jsonb,
+    true
+  ),
+  (
+    7,
+    'Test Driven Development',
+    '9780321146533',
+    'By Example by Kent Beck.',
+    'https://images-na.ssl-images-amazon.com/images/I/51kDbV%2BN65L._SX218_BO1,204,203,200_QL40_FMwebp_.jpg',
+    38.99,
+    2003,
+    240,
+    'paperback',
+    2,
+    5,
+    '{"level":"intermediate","language":"en"}'::jsonb,
+    true
+  ),
+  (
+    8,
+    'You Don''t Know JS',
+    '9781491924464',
+    'Up & Going by Kyle Simpson. Deep dive into JavaScript.',
+    'https://images-na.ssl-images-amazon.com/images/I/41T5H8u7fUL._SX331_BO1,204,203,200_.jpg',
+    29.99,
+    2015,
+    278,
+    'paperback',
+    1,
+    18,
+    '{"level":"intermediate","language":"en"}'::jsonb,
     true
   );
 
@@ -239,12 +344,25 @@ INSERT INTO books (
 INSERT INTO book_authors (book_id, author_id) VALUES
   (1, 1), -- Go book: Alan
   (1, 2), -- Go book: Brian
-  (2, 3); -- Clean Code: Uncle Bob
+  (2, 3), -- Clean Code: Uncle Bob
+  (3, 4), -- Designing Data-Intensive Applications: Martin Kleppmann
+  (4, 5), -- Effective Java: Joshua Bloch
+  (5, 7), -- Head First Design Patterns: Eric Freeman
+  (5, 8), -- Head First Design Patterns: Elisabeth Robson
+  (6, 9), -- The Pragmatic Programmer: Andrew Hunt
+  (6, 10), -- The Pragmatic Programmer: David Thomas
+  (7, 6); -- Test Driven Development: Kent Beck
 
 -- Book genres
 INSERT INTO book_genres (book_id, genre_id) VALUES
   (1, 3), -- Go
-  (2, 2); -- Software Engineering
+  (2, 2), -- Software Engineering
+  (3, 6), -- System Design
+  (4, 4), -- Java
+  (5, 5), -- Design Patterns
+  (6, 2), -- Software Engineering
+  (7, 7), -- Agile
+  (8, 1); -- Programming
 `
 		if _, err := pool.Exec(ctx, seedSQL); err != nil {
 			pool.Close()

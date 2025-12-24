@@ -10,7 +10,7 @@ env \
   GONOPROXY= \
   GOPRIVATE= \
   GOFLAGS= \
-  GOTOOLCHAIN=local \
+  GOTOOLCHAIN=auto \
   go run .
 
 

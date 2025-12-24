@@ -2,7 +2,7 @@ module github.com/example/bookstore-backend
 
 go 1.23.0
 
-toolchain go1.24.4
+toolchain go1.24.7
 
 require (
 	github.com/gofiber/fiber/v2 v2.52.0

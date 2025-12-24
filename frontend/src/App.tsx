@@ -796,6 +796,12 @@ const AccountPage: React.FC<AccountPageProps> = ({
   const [reviewsLoading, setReviewsLoading] = useState(false);
 
   // Простая проверка - если нет токена, сразу выходим
+  useEffect(() => {
+    if (!accessToken) {
+      onLoggedOut();
+    }
+  }, [accessToken, onLoggedOut]);
+
   if (!accessToken) {
     return (
       <div>
@@ -819,6 +825,10 @@ const AccountPage: React.FC<AccountPageProps> = ({
     getProfile(accessToken)
       .then((data) => {
         if (cancelled) return;
+        if (!accessToken) {
+          // Если токен был удален во время загрузки, не обновляем состояние
+          return;
+        }
         setProfile(data);
         setFirstName(data.first_name || "");
         setLastName(data.last_name || "");
@@ -827,11 +837,14 @@ const AccountPage: React.FC<AccountPageProps> = ({
       })
       .catch((e: any) => {
         if (cancelled) return;
-        if (e.status === 401) {
+        if (e.status === 401 || e.status === 404) {
+          // 401 - неавторизован, 404 - пользователь не найден (тоже нужно разлогинить)
+          setLoading(false);
+          setError("Сессия истекла. Перенаправление на страницу входа...");
           // Даем компоненту время отрендериться перед редиректом
           setTimeout(() => {
             onLoggedOut();
-          }, 100);
+          }, 500);
           return;
         }
         setError(e.message || "Не удалось загрузить профиль");
@@ -903,7 +916,13 @@ const AccountPage: React.FC<AccountPageProps> = ({
   };
 
   const handleLogoutClick = async () => {
-    await apiLogout(accessToken);
+    if (accessToken) {
+      try {
+        await apiLogout(accessToken);
+      } catch (e) {
+        // Игнорируем ошибки при выходе
+      }
+    }
     onLoggedOut();
   };
 
@@ -985,10 +1004,10 @@ const AccountPage: React.FC<AccountPageProps> = ({
       <h3>Мои отзывы</h3>
       {reviewsLoading && <p>Загрузка отзывов...</p>}
       {reviewsError && <p style={styles.error}>{reviewsError}</p>}
-      {!reviewsLoading && !reviewsError && userReviews.length === 0 && (
+      {!reviewsLoading && !reviewsError && userReviews && userReviews.length === 0 && (
         <p>Вы ещё не оставляли отзывы.</p>
       )}
-      {userReviews.length > 0 && (
+      {userReviews && userReviews.length > 0 && (
         <div style={{ marginTop: 8 }}>
           {userReviews.map((r) => (
             <div
